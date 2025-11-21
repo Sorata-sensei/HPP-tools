@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator HPP UMKM</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <style>
+        /* Custom Styling */
+        :root {
+            --primary-color: #0d6efd;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .main-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .header-title {
+            color: #667eea;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .header-subtitle {
+            text-align: center;
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+
+        .section-card {
+            border: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+        }
+
+        .item-row {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #dee2e6;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .btn-custom {
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: #bb2d3b;
+            transform: rotate(90deg);
+        }
+
+        .formula-box {
+            background: #e7f3ff;
+            border-left: 4px solid #0d6efd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .main-container {
+                box-shadow: none;
+            }
+        }
+
+        .fade-in {
+            opacity: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 
+    ========================================
+    APLIKASI PERHITUNGAN HPP UNTUK UMKM
+    ========================================
+    
+    CARA PENGGUNAAN:
+    1. Isi data Bahan Baku (klik "Tambah Bahan" untuk item baru)
+    2. Isi data Tenaga Kerja Langsung (pilih metode perhitungan)
+    3. Isi data Biaya Overhead (klik "Tambah Biaya" untuk item baru)
+    4. Klik "Hitung HPP" untuk melihat hasil
+    5. Gunakan tombol "Simpan" untuk menyimpan data ke browser
+    6. Gunakan tombol "Export CSV" atau "Cetak" untuk dokumentasi
+    
+    FITUR:
+    - Perhitungan otomatis dengan validasi input
+    - Simpan & muat data dari localStorage
+    - Export ke CSV dan Print
+    - Responsif untuk semua ukuran layar
+    - Animasi smooth dengan Anime.js
+    -->
+
+    <div class="container">
+        <div class="main-container">
+            <!-- Header -->
+            <h1 class="header-title">
+                <i class="bi bi-calculator"></i> Kalkulator HPP UMKM
+            </h1>
+            <p class="header-subtitle">
+                Hitung Harga Pokok Produksi dengan Mudah dan Akurat
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="row mb-4 no-print">
+                <div class="col-12 d-flex gap-2 flex-wrap justify-content-center">
+                    <button class="btn btn-info btn-custom" onclick="fillSampleData()">
+                        <i class="bi bi-lightning"></i> Isi Contoh
+                    </button>
+                    <button class="btn btn-success btn-custom" onclick="saveData()">
+                        <i class="bi bi-save"></i> Simpan
+                    </button>
+                    <button class="btn btn-primary btn-custom" onclick="loadData()">
+                        <i class="bi bi-folder-open"></i> Muat
+                    </button>
+                    <button class="btn btn-warning btn-custom" onclick="resetForm()">
+                        <i class="bi bi-arrow-clockwise"></i> Reset
+                    </button>
+                    <button class="btn btn-secondary btn-custom" data-bs-toggle="modal" data-bs-target="#helpModal">
+                        <i class="bi bi-question-circle"></i> Bantuan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alert Container -->
+            <div id="alertContainer"></div>
+
+            <!-- Form Sections -->
+            <div class="row">
+                <div class="col-12">
+                    <!-- 1. BAHAN BAKU -->
+                    <div class="card section-card fade-in">
+                        <div class="section-header">
+                            <i class="bi bi-box-seam"></i> 1. Bahan Baku
+                        </div>
+                        <div class="card-body">
+                            <div id="bahanBakuContainer"></div>
+                            <button class="btn btn-outline-primary btn-sm mt-2" onclick="addBahanBaku()">
+                                <i class="bi bi-plus-circle"></i> Tambah Bahan
+                            </button>
+                            <div class="mt-3">
+                                <strong>Subtotal Bahan Baku: <span id="subtotalBahan" class="text-primary">Rp
+                                        0</span></strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. TENAGA KERJA LANGSUNG -->
+                    <div class="card section-card fade-in">
+                        <div class="section-header">
+                            <i class="bi bi-people"></i> 2. Tenaga Kerja Langsung
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Metode Perhitungan:</label>
+                                <select class="form-select" id="metodeUpah" onchange="toggleUpahMethod()">
+                                    <option value="jam">Per Jam (Jam × Upah/Jam)</option>
+                                    <option value="item">Per Item/Unit</option>
+                                </select>
+                            </div>
+
+                            <div id="upahPerJam" class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="jumlahJam">Jumlah Jam Kerja</label>
+                                    <input type="number" class="form-control" id="jumlahJam" min="0" step="0.1"
+                                        value="0">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="upahPerJamInput">Upah per Jam (Rp)</label>
+                                    <input type="number" class="form-control" id="upahPerJamInput" min="0" value="0">
+                                </div>
+                            </div>
+
+                            <div id="upahPerItem" class="row" style="display: none;">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label" for="upahPerItemInput">Upah per Item/Unit (Rp)</label>
+                                    <input type="number" class="form-control" id="upahPerItemInput" min="0" value="0">
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <strong>Total Tenaga Kerja: <span id="totalTenagaKerja" class="text-primary">Rp
+                                        0</span></strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. BIAYA OVERHEAD -->
+                    <div class="card section-card fade-in">
+                        <div class="section-header">
+                            <i class="bi bi-gear"></i> 3. Biaya Overhead Pabrik
+                        </div>
+                        <div class="card-body">
+                            <div id="overheadContainer"></div>
+                            <button class="btn btn-outline-primary btn-sm mt-2" onclick="addOverhead()">
+                                <i class="bi bi-plus-circle"></i> Tambah Biaya
+                            </button>
+                            <div class="mt-3">
+                                <strong>Total Overhead: <span id="totalOverhead" class="text-primary">Rp
+                                        0</span></strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. JUMLAH UNIT PRODUKSI -->
+                    <div class="card section-card fade-in">
+                        <div class="section-header">
+                            <i class="bi bi-boxes"></i> 4. Jumlah Unit Produksi
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="jumlahUnit">Jumlah Unit yang Diproduksi</label>
+                                    <input type="number" class="form-control" id="jumlahUnit" min="1" step="1"
+                                        placeholder="Opsional - untuk hitung HPP per unit">
+                                    <small class="text-muted">Kosongkan jika hanya ingin menghitung HPP total</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Hitung -->
+                    <div class="text-center mb-4 no-print">
+                        <button class="btn btn-primary btn-lg btn-custom" onclick="calculateHPP()">
+                            <i class="bi bi-calculator-fill"></i> Hitung HPP
+                        </button>
+                    </div>
+
+                    <!-- Summary Card -->
+                    <div id="summaryCard" class="summary-card fade-in" style="display: none;">
+                        <h4 class="mb-3"><i class="bi bi-clipboard-data"></i> Ringkasan Perhitungan HPP</h4>
+
+                        <div class="formula-box bg-white text-dark mb-3">
+                            <strong>Rumus HPP:</strong><br>
+                            HPP = Bahan Baku + Tenaga Kerja Langsung + Biaya Overhead Pabrik<br>
+                            <small>HPP per Unit = HPP Total ÷ Jumlah Unit</small>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Total Bahan Baku:</span>
+                            <span id="summaryBahan">Rp 0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Total Tenaga Kerja:</span>
+                            <span id="summaryTenagaKerja">Rp 0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Total Overhead:</span>
+                            <span id="summaryOverhead">Rp 0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span><strong>HPP TOTAL:</strong></span>
+                            <span id="summaryHPPTotal"><strong>Rp 0</strong></span>
+                        </div>
+                        <div class="summary-item" id="hppPerUnitContainer" style="display: none;">
+                            <span><strong>HPP per Unit:</strong></span>
+                            <span id="summaryHPPPerUnit"><strong>Rp 0</strong></span>
+                        </div>
+
+                        <div class="mt-4 d-flex gap-2 flex-wrap no-print">
+                            <button class="btn btn-light btn-custom flex-fill" onclick="exportCSV()">
+                                <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+                            </button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="helpModalLabel">
+                        <i class="bi bi-info-circle"></i> Bantuan - Cara Menghitung HPP
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h6><strong>Apa itu HPP (Harga Pokok Produksi)?</strong></h6>
+                    <p>HPP adalah total biaya yang dikeluarkan untuk memproduksi suatu barang atau jasa. HPP terdiri
+                        dari 3 komponen utama:</p>
+
+                    <ol>
+                        <li>
+                            <strong>Bahan Baku</strong><br>
+                            Semua bahan yang digunakan langsung dalam produksi.<br>
+                            <em>Contoh: Untuk membuat roti → tepung, telur, gula, mentega</em>
+                        </li>
+                        <li>
+                            <strong>Tenaga Kerja Langsung</strong><br>
+                            Upah pekerja yang terlibat langsung dalam proses produksi.<br>
+                            <em>Contoh: Upah tukang roti, pekerja pabrik</em>
+                        </li>
+                        <li>
+                            <strong>Biaya Overhead Pabrik</strong><br>
+                            Biaya produksi tidak langsung seperti listrik, sewa, transportasi, dll.<br>
+                            <em>Contoh: Listrik oven, sewa tempat produksi, biaya gas</em>
+                        </li>
+                    </ol>
+
+                    <div class="formula-box">
+                        <strong>Rumus:</strong><br>
+                        <code>HPP = Bahan Baku + Tenaga Kerja + Overhead</code><br>
+                        <code>HPP per Unit = HPP Total ÷ Jumlah Unit</code>
+                    </div>
+
+                    <h6><strong>Contoh Perhitungan:</strong></h6>
+                    <p>Produsen roti membuat 100 roti dengan biaya:</p>
+                    <ul>
+                        <li>Bahan baku (tepung, telur, gula): Rp 500.000</li>
+                        <li>Tenaga kerja (8 jam × Rp 25.000): Rp 200.000</li>
+                        <li>Overhead (listrik, gas, sewa): Rp 300.000</li>
+                    </ul>
+                    <p>
+                        <strong>HPP Total:</strong> Rp 500.000 + Rp 200.000 + Rp 300.000 = <strong>Rp
+                            1.000.000</strong><br>
+                        <strong>HPP per Unit:</strong> Rp 1.000.000 ÷ 100 = <strong>Rp 10.000</strong>
+                    </p>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-lightbulb"></i> <strong>Tips:</strong>
+                        Untuk menentukan harga jual, tambahkan margin keuntungan (biasanya 20-40%) di atas HPP.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+    <script>
+        // =====================================
+        // GLOBAL VARIABLES
+        // =====================================
+        let bahanBakuCount = 0;
+        let overheadCount = 0;
+
+        // =====================================
+        // INITIALIZATION
+        // =====================================
+        document.addEventListener('DOMContentLoaded', function () {
+            // Animasi awal untuk cards
+            anime({
+                targets: '.fade-in',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                delay: anime.stagger(100),
+                duration: 800,
+                easing: 'easeOutQuad'
+            });
+
+            // Tambah item default
+            addBahanBaku();
+            addOverhead();
+        });
+
+        // =====================================
+        // FUNGSI FORMAT RUPIAH
+        // =====================================
+        function formatRupiah(angka) {
+            if (angka === null || angka === undefined || isNaN(angka)) {
+                return 'Rp 0';
+            }
+            const number = Math.round(parseFloat(angka));
+            return 'Rp ' + number.toLocaleString('id-ID');
+        }
+
+        // =====================================
+        // FUNGSI PARSE SAFE NUMBER
+        // =====================================
+        function parseSafeNumber(value) {
+            const parsed = parseFloat(value);
+            return isNaN(parsed) || parsed < 0 ? 0 : parsed;
+        }
+
+        // =====================================
+        // FUNGSI TOGGLE METODE UPAH
+        // =====================================
+        function toggleUpahMethod() {
+            const metode = document.getElementById('metodeUpah').value;
+            const perJamDiv = document.getElementById('upahPerJam');
+            const perItemDiv = document.getElementById('upahPerItem');
+
+            if (metode === 'jam') {
+                perJamDiv.style.display = 'flex';
+                perItemDiv.style.display = 'none';
+            } else {
+                perJamDiv.style.display = 'none';
+                perItemDiv.style.display = 'block';
+            }
+        }
+
+        // =====================================
+        // FUNGSI TAMBAH BAHAN BAKU
+        // =====================================
+        function addBahanBaku() {
+            bahanBakuCount++;
+            const container = document.getElementById('bahanBakuContainer');
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'item-row';
+            itemDiv.id = `bahan-${bahanBakuCount}`;
+            itemDiv.innerHTML = `
+                <div class="row align-items-end">
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label">Nama Bahan</label>
+                        <input type="text" class="form-control bahan-nama" placeholder="Contoh: Tepung">
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label">Qty</label>
+                        <input type="number" class="form-control bahan-qty" min="0" step="0.01" value="0" onchange="calculateSubtotals()">
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label">Satuan</label>
+                        <input type="text" class="form-control bahan-satuan" placeholder="kg/liter">
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label">Harga Satuan</label>
+                        <input type="number" class="form-control bahan-harga" min="0" value="0" onchange="calculateSubtotals()">
+                    </div>
+                    <div class="col-md-2 mb-2 text-end">
+                        <button class="remove-btn" onclick="removeBahanBaku(${bahanBakuCount})" title="Hapus">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(itemDiv);
+
+            // Animasi item baru
+            anime({
+                targets: `#bahan-${bahanBakuCount}`,
+                opacity: [0, 1],
+                translateX: [-50, 0],
+                duration: 500,
+                easing: 'easeOutQuad'
+            });
+        }
+
+        // =====================================
+        // FUNGSI HAPUS BAHAN BAKU
+        // =====================================
+        function removeBahanBaku(id) {
+            const item = document.getElementById(`bahan-${id}`);
+            anime({
+                targets: item,
+                opacity: 0,
+                translateX: 50,
+                duration: 300,
+                easing: 'easeInQuad',
+                complete: function () {
+                    item.remove();
+                    calculateSubtotals();
+                }
+            });
+        }
+
+        // =====================================
+        // FUNGSI TAMBAH OVERHEAD
+        // =====================================
+        function addOverhead() {
+            overheadCount++;
+            const container = document.getElementById('overheadContainer');
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'item-row';
+            itemDiv.id = `overhead-${overheadCount}`;
+            itemDiv.innerHTML = `
+                <div class="row align-items-end">
+                    <div class="col-md-5 mb-2">
+                        <label class="form-label">Jenis Biaya</label>
+                        <input type="text" class="form-control overhead-nama" placeholder="Contoh: Listrik">
+                    </div>
+                    <div class="col-md-5 mb-2">
+                        <label class="form-label">Jumlah (Rp)</label>
+                        <input type="number" class="form-control overhead-jumlah" min="0" value="0" onchange="calculateSubtotals()">
+                    </div>
+                    <div class="col-md-2 mb-2 text-end">
+                        <button class="remove-btn" onclick="removeOverhead(${overheadCount})" title="Hapus">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(itemDiv);
+
+            // Animasi item baru
+            anime({
+                targets: `#overhead-${overheadCount}`,
+                opacity: [0, 1],
+                translateX: [-50, 0],
+                duration: 500,
+                easing: 'easeOutQuad'
+            });
+        }
+
+        // =====================================
+        // FUNGSI HAPUS OVERHEAD
+        // =====================================
+        function removeOverhead(id) {
+            const item = document.getElementById(`overhead-${id}`);
+            anime({
+                targets: item,
+                opacity: 0,
+                translateX: 50,
+                duration: 300,
+                easing: 'easeInQuad',
+                complete: function () {
+                    item.remove();
+                    calculateSubtotals();
+                }
+            });
+        }
+
+        // =====================================
+        // FUNGSI HITUNG SUBTOTAL
+        // =====================================
+        function calculateSubtotals() {
+            // Hitung Bahan Baku
+            let totalBahan = 0;
+            const bahanQty = document.querySelectorAll('.bahan-qty');
+            const bahanHarga = document.querySelectorAll('.bahan-harga');
+
+            for (let i = 0; i < bahanQty.length; i++) {
+                const qty = parseSafeNumber(bahanQty[i].value);
+                const harga = parseSafeNumber(bahanHarga[i].value);
+                totalBahan += qty * harga;
+            }
+
+            document.getElementById('subtotalBahan').textContent = formatRupiah(totalBahan);
+
+            // Hitung Tenaga Kerja
+            let totalTenagaKerja = 0;
+            const metode = document.getElementById('metodeUpah').value;
+
+            if (metode === 'jam') {
+                const jam = parseSafeNumber(document.getElementById('jumlahJam').value);
+                const upahJam = parseSafeNumber(document.getElementById('upahPerJamInput').value);
+                totalTenagaKerja = jam * upahJam;
+            } else {
+                totalTenagaKerja = parseSafeNumber(document.getElementById('upahPerItemInput').value);
+            }
+
+            document.getElementById('totalTenagaKerja').textContent = formatRupiah(totalTenagaKerja);
+
+            // Hitung Overhead
+            let totalOverhead = 0;
+            const overheadJumlah = document.querySelectorAll('.overhead-jumlah');
+
+            overheadJumlah.forEach(input => {
+                totalOverhead += parseSafeNumber(input.value);
+            });
+
+            document.getElementById('totalOverhead').textContent = formatRupiah(totalOverhead);
+        }
+
+        // =====================================
+        // FUNGSI VALIDASI INPUT
+        // =====================================
+        function validateInputs() {
+            const errors = [];
+
+            // Validasi minimal ada 1 bahan baku
+            const bahanNama = document.querySelectorAll('.bahan-nama');
+            let hasBahan = false;
+            bahanNama.forEach(input => {
+                if (input.value.trim() !== '') hasBahan = true;
+            });
+
+            if (!hasBahan) {
+                errors.push('Minimal harus ada 1 bahan baku');
+            }
+
+            return errors;
+        }
+
+        // =====================================
+        // FUNGSI TAMPILKAN ALERT
+        // =====================================
+        function showAlert(message, type = 'danger') {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            container.appendChild(alert);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+
+            // Scroll to alert
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // =====================================
+        // FUNGSI HITUNG HPP
+        // =====================================
+        function calculateHPP() {
+            // Validasi
+            const errors = validateInputs();
+            if (errors.length > 0) {
+                showAlert('<strong>Error:</strong><br>' + errors.join('<br>'), 'danger');
+                return;
+            }
+
+            // Hitung ulang subtotals
+            calculateSubtotals();
+
+            // Ambil values
+            const totalBahan = parseSafeNumber(document.getElementById('subtotalBahan').textContent.replace(/[^0-9]/g, ''));
+            const totalTenagaKerja = parseSafeNumber(document.getElementById('totalTenagaKerja').textContent.replace(/[^0-9]/g, ''));
+            const totalOverhead = parseSafeNumber(document.getElementById('totalOverhead').textContent.replace(/[^0-9]/g, ''));
+            const jumlahUnit = parseSafeNumber(document.getElementById('jumlahUnit').value);
+
+            // Hitung HPP Total
+            const hppTotal = totalBahan + totalTenagaKerja + totalOverhead;
+
+            // Tampilkan di summary
+            document.getElementById('summaryBahan').textContent = formatRupiah(totalBahan);
+            document.getElementById('summaryTenagaKerja').textContent = formatRupiah(totalTenagaKerja);
+            document.getElementById('summaryOverhead').textContent = formatRupiah(totalOverhead);
+            document.getElementById('summaryHPPTotal').textContent = formatRupiah(hppTotal);
+
+            // Hitung HPP per unit jika ada
+            const hppPerUnitContainer = document.getElementById('hppPerUnitContainer');
+            if (jumlahUnit > 0) {
+                const hppPerUnit = hppTotal / jumlahUnit;
+                document.getElementById('summaryHPPPerUnit').textContent = formatRupiah(hppPerUnit);
+                hppPerUnitContainer.style.display = 'flex';
+            } else {
+                hppPerUnitContainer.style.display = 'none';
+            }
+
+            // Tampilkan summary card dengan animasi
+            const summaryCard = document.getElementById('summaryCard');
+            summaryCard.style.display = 'block';
+
+            anime({
+                targets: summaryCard,
+                scale: [0.9, 1],
+                opacity: [0, 1],
+                duration: 600,
+                easing: 'easeOutElastic(1, .8)'
+            });
+
+            // Scroll ke summary
+            summaryCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            showAlert('<strong>Sukses!</strong> HPP berhasil dihitung.', 'success');
+        }
+
+        // =====================================
+        // FUNGSI ISI DATA CONTOH
+        // =====================================
+        function fillSampleData() {
+            // Reset dulu
+            resetForm();
+
+            // Tambah bahan baku contoh
+            setTimeout(() => {
+                const bahanNama = document.querySelectorAll('.bahan-nama');
+                const bahanQty = document.querySelectorAll('.bahan-qty');
+                const bahanSatuan = document.querySelectorAll('.bahan-satuan');
+                const bahanHarga = document.querySelectorAll('.bahan-harga');
+
+                if (bahanNama.length > 0) {
+                    bahanNama[0].value = 'Tepung Terigu';
+                    bahanQty[0].value = '5';
+                    bahanSatuan[0].value = 'kg';
+                    bahanHarga[0].value = '12000';
+                }
+
+                addBahanBaku();
+                setTimeout(() => {
+                    const bahanNama2 = document.querySelectorAll('.bahan-nama');
+                    const bahanQty2 = document.querySelectorAll('.bahan-qty');
+                    const bahanSatuan2 = document.querySelectorAll('.bahan-satuan');
+                    const bahanHarga2 = document.querySelectorAll('.bahan-harga');
+
+                    if (bahanNama2.length > 1) {
+                        bahanNama2[1].value = 'Telur';
+                        bahanQty2[1].value = '20';
+                        bahanSatuan2[1].value = 'butir';
+                        bahanHarga2[1].value = '2500';
+                    }
+                }, 100);
+
+                addBahanBaku();
+                setTimeout(() => {
+                    const bahanNama3 = document.querySelectorAll('.bahan-nama');
+                    const bahanQty3 = document.querySelectorAll('.bahan-qty');
+                    const bahanSatuan3 = document.querySelectorAll('.bahan-satuan');
+                    const bahanHarga3 = document.querySelectorAll('.bahan-harga');
+
+                    if (bahanNama3.length > 2) {
+                        bahanNama3[2].value = 'Gula Pasir';
+                        bahanQty3[2].value = '2';
+                        bahanSatuan3[2].value = 'kg';
+                        bahanHarga3[2].value = '15000';
+                    }
+                }, 200);
+
+                // Tenaga Kerja
+                document.getElementById('metodeUpah').value = 'jam';
+                document.getElementById('jumlahJam').value = '8';
+                document.getElementById('upahPerJamInput').value = '25000';
+                toggleUpahMethod();
+
+                // Overhead
+                const overheadNama = document.querySelectorAll('.overhead-nama');
+                const overheadJumlah = document.querySelectorAll('.overhead-jumlah');
+
+                if (overheadNama.length > 0) {
+                    overheadNama[0].value = 'Listrik';
+                    overheadJumlah[0].value = '150000';
+                }
+
+                addOverhead();
+                setTimeout(() => {
+                    const overheadNama2 = document.querySelectorAll('.overhead-nama');
+                    const overheadJumlah2 = document.querySelectorAll('.overhead-jumlah');
+
+                    if (overheadNama2.length > 1) {
+                        overheadNama2[1].value = 'Gas Elpiji';
+                        overheadJumlah2[1].value = '100000';
+                    }
+                }, 100);
+
+                addOverhead();
+                setTimeout(() => {
+                    const overheadNama3 = document.querySelectorAll('.overhead-nama');
+                    const overheadJumlah3 = document.querySelectorAll('.overhead-jumlah');
+
+                    if (overheadNama3.length > 2) {
+                        overheadNama3[2].value = 'Sewa Tempat';
+                        overheadJumlah3[2].value = '500000';
+                    }
+                }, 200);
+
+                // Jumlah unit
+                document.getElementById('jumlahUnit').value = '100';
+
+                // Hitung subtotals
+                setTimeout(() => {
+                    calculateSubtotals();
+                    showAlert('<strong>Data contoh berhasil dimuat!</strong> Klik "Hitung HPP" untuk melihat hasil.', 'info');
+                }, 500);
+            }, 100);
+        }
+
+        // =====================================
+        // FUNGSI RESET FORM
+        // =====================================
+        function resetForm() {
+            // Clear containers
+            document.getElementById('bahanBakuContainer').innerHTML = '';
+            document.getElementById('overheadContainer').innerHTML = '';
+
+            // Reset counters
+            bahanBakuCount = 0;
+            overheadCount = 0;
+
+            // Tambah 1 item default
+            addBahanBaku();
+            addOverhead();
+
+            // Reset tenaga kerja
+            document.getElementById('metodeUpah').value = 'jam';
+            document.getElementById('jumlahJam').value = '0';
+            document.getElementById('upahPerJamInput').value = '0';
+            document.getElementById('upahPerItemInput').value = '0';
+            toggleUpahMethod();
+
+            // Reset unit
+            document.getElementById('jumlahUnit').value = '';
+
+            // Reset subtotals
+            calculateSubtotals();
+
+            // Hide summary
+            document.getElementById('summaryCard').style.display = 'none';
+
+            showAlert('Form berhasil direset.', 'info');
+        }
+
+        // =====================================
+        // FUNGSI SIMPAN DATA KE LOCALSTORAGE
+        // =====================================
+        function saveData() {
+            const data = {
+                bahanBaku: [],
+                tenagaKerja: {
+                    metode: document.getElementById('metodeUpah').value,
+                    jumlahJam: document.getElementById('jumlahJam').value,
+                    upahPerJam: document.getElementById('upahPerJamInput').value,
+                    upahPerItem: document.getElementById('upahPerItemInput').value
+                },
+                overhead: [],
+                jumlahUnit: document.getElementById('jumlahUnit').value
+            };
+
+            // Ambil data bahan baku
+            const bahanNama = document.querySelectorAll('.bahan-nama');
+            const bahanQty = document.querySelectorAll('.bahan-qty');
+            const bahanSatuan = document.querySelectorAll('.bahan-satuan');
+            const bahanHarga = document.querySelectorAll('.bahan-harga');
+
+            for (let i = 0; i < bahanNama.length; i++) {
+                data.bahanBaku.push({
+                    nama: bahanNama[i].value,
+                    qty: bahanQty[i].value,
+                    satuan: bahanSatuan[i].value,
+                    harga: bahanHarga[i].value
+                });
+            }
+
+            // Ambil data overhead
+            const overheadNama = document.querySelectorAll('.overhead-nama');
+            const overheadJumlah = document.querySelectorAll('.overhead-jumlah');
+
+            for (let i = 0; i < overheadNama.length; i++) {
+                data.overhead.push({
+                    nama: overheadNama[i].value,
+                    jumlah: overheadJumlah[i].value
+                });
+            }
+
+            // Simpan ke localStorage
+            localStorage.setItem('hppData', JSON.stringify(data));
+
+            showAlert('<strong>Data berhasil disimpan!</strong> Data tersimpan di browser Anda.', 'success');
+        }
+
+        // =====================================
+        // FUNGSI MUAT DATA DARI LOCALSTORAGE
+        // =====================================
+        function loadData() {
+            const savedData = localStorage.getItem('hppData');
+
+            if (!savedData) {
+                showAlert('Tidak ada data tersimpan.', 'warning');
+                return;
+            }
+
+            const data = JSON.parse(savedData);
+
+            // Reset form
+            document.getElementById('bahanBakuContainer').innerHTML = '';
+            document.getElementById('overheadContainer').innerHTML = '';
+            bahanBakuCount = 0;
+            overheadCount = 0;
+
+            // Load bahan baku
+            data.bahanBaku.forEach(bahan => {
+                addBahanBaku();
+                setTimeout(() => {
+                    const bahanNama = document.querySelectorAll('.bahan-nama');
+                    const bahanQty = document.querySelectorAll('.bahan-qty');
+                    const bahanSatuan = document.querySelectorAll('.bahan-satuan');
+                    const bahanHarga = document.querySelectorAll('.bahan-harga');
+
+                    const index = bahanNama.length - 1;
+                    bahanNama[index].value = bahan.nama;
+                    bahanQty[index].value = bahan.qty;
+                    bahanSatuan[index].value = bahan.satuan;
+                    bahanHarga[index].value = bahan.harga;
+                }, 100);
+            });
+
+            // Load tenaga kerja
+            document.getElementById('metodeUpah').value = data.tenagaKerja.metode;
+            document.getElementById('jumlahJam').value = data.tenagaKerja.jumlahJam;
+            document.getElementById('upahPerJamInput').value = data.tenagaKerja.upahPerJam;
+            document.getElementById('upahPerItemInput').value = data.tenagaKerja.upahPerItem;
+            toggleUpahMethod();
+
+            // Load overhead
+            data.overhead.forEach(overhead => {
+                addOverhead();
+                setTimeout(() => {
+                    const overheadNama = document.querySelectorAll('.overhead-nama');
+                    const overheadJumlah = document.querySelectorAll('.overhead-jumlah');
+
+                    const index = overheadNama.length - 1;
+                    overheadNama[index].value = overhead.nama;
+                    overheadJumlah[index].value = overhead.jumlah;
+                }, 100);
+            });
+
+            // Load unit
+            document.getElementById('jumlahUnit').value = data.jumlahUnit;
+
+            // Hitung subtotals
+            setTimeout(() => {
+                calculateSubtotals();
+                showAlert('<strong>Data berhasil dimuat!</strong> Silakan klik "Hitung HPP" untuk melihat hasil.', 'success');
+            }, 500);
+        }
+
+        // =====================================
+        // FUNGSI EXPORT CSV
+        // =====================================
+        function exportCSV() {
+            let csv = 'LAPORAN PERHITUNGAN HPP\n\n';
+            csv += 'KOMPONEN,KETERANGAN,JUMLAH\n';
+
+            // Bahan Baku
+            csv += '\nBAHAN BAKU\n';
+            const bahanNama = document.querySelectorAll('.bahan-nama');
+            const bahanQty = document.querySelectorAll('.bahan-qty');
+            const bahanSatuan = document.querySelectorAll('.bahan-satuan');
+            const bahanHarga = document.querySelectorAll('.bahan-harga');
+
+            for (let i = 0; i < bahanNama.length; i++) {
+                const qty = parseSafeNumber(bahanQty[i].value);
+                const harga = parseSafeNumber(bahanHarga[i].value);
+                const subtotal = qty * harga;
+                csv += `${bahanNama[i].value},${qty} ${bahanSatuan[i].value} x Rp ${harga.toLocaleString('id-ID')},Rp ${subtotal.toLocaleString('id-ID')}\n`;
+            }
+
+            const totalBahan = parseSafeNumber(document.getElementById('subtotalBahan').textContent.replace(/[^0-9]/g, ''));
+            csv += `SUBTOTAL BAHAN BAKU,,Rp ${totalBahan.toLocaleString('id-ID')}\n`;
+
+            // Tenaga Kerja
+            csv += '\nTENAGA KERJA LANGSUNG\n';
+            const metode = document.getElementById('metodeUpah').value;
+            let totalTenagaKerja = 0;
+
+            if (metode === 'jam') {
+                const jam = parseSafeNumber(document.getElementById('jumlahJam').value);
+                const upahJam = parseSafeNumber(document.getElementById('upahPerJamInput').value);
+                totalTenagaKerja = jam * upahJam;
+                csv += `Upah Tenaga Kerja,${jam} jam x Rp ${upahJam.toLocaleString('id-ID')},Rp ${totalTenagaKerja.toLocaleString('id-ID')}\n`;
+            } else {
+                totalTenagaKerja = parseSafeNumber(document.getElementById('upahPerItemInput').value);
+                csv += `Upah Per Item,,Rp ${totalTenagaKerja.toLocaleString('id-ID')}\n`;
+            }
+
+            // Overhead
+            csv += '\nBIAYA OVERHEAD PABRIK\n';
+            const overheadNama = document.querySelectorAll('.overhead-nama');
+            const overheadJumlah = document.querySelectorAll('.overhead-jumlah');
+
+            let totalOverhead = 0;
+            for (let i = 0; i < overheadNama.length; i++) {
+                const jumlah = parseSafeNumber(overheadJumlah[i].value);
+                totalOverhead += jumlah;
+                csv += `${overheadNama[i].value},,Rp ${jumlah.toLocaleString('id-ID')}\n`;
+            }
+            csv += `TOTAL OVERHEAD,,Rp ${totalOverhead.toLocaleString('id-ID')}\n`;
+
+            // HPP
+            csv += '\nRINGKASAN\n';
+            const hppTotal = totalBahan + totalTenagaKerja + totalOverhead;
+            csv += `Total Bahan Baku,,Rp ${totalBahan.toLocaleString('id-ID')}\n`;
+            csv += `Total Tenaga Kerja,,Rp ${totalTenagaKerja.toLocaleString('id-ID')}\n`;
+            csv += `Total Overhead,,Rp ${totalOverhead.toLocaleString('id-ID')}\n`;
+            csv += `HPP TOTAL,,Rp ${hppTotal.toLocaleString('id-ID')}\n`;
+
+            const jumlahUnit = parseSafeNumber(document.getElementById('jumlahUnit').value);
+            if (jumlahUnit > 0) {
+                const hppPerUnit = hppTotal / jumlahUnit;
+                csv += `Jumlah Unit,,${jumlahUnit}\n`;
+                csv += `HPP PER UNIT,,Rp ${hppPerUnit.toLocaleString('id-ID')}\n`;
+            }
+
+            // Download
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            const timestamp = new Date().toISOString().slice(0, 10);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `HPP_Report_${timestamp}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showAlert('<strong>Export berhasil!</strong> File CSV telah diunduh.', 'success');
+        }
+
+        // =====================================
+        // MICRO-INTERACTION BUTTON HOVER
+        // =====================================
+        document.addEventListener('DOMContentLoaded', function () {
+            const buttons = document.querySelectorAll('.btn-custom');
+
+            buttons.forEach(btn => {
+                btn.addEventListener('mouseenter', function () {
+                    anime({
+                        targets: this,
+                        scale: 1.05,
+                        duration: 200,
+                        easing: 'easeOutQuad'
+                    });
+                });
+
+                btn.addEventListener('mouseleave', function () {
+                    anime({
+                        targets: this,
+                        scale: 1,
+                        duration: 200,
+                        easing: 'easeOutQuad'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
